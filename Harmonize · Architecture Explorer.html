@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harmonize · Architecture Explorer</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 8L7 24H25Z' fill='none' stroke='%231c1917' stroke-width='2' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='8' r='4.5' fill='%23e11d2e' stroke='%231c1917' stroke-width='2'/%3E%3Ccircle cx='7' cy='24' r='4.5' fill='%23fbbf24' stroke='%231c1917' stroke-width='2'/%3E%3Ccircle cx='25' cy='24' r='4.5' fill='%23fbbf24' stroke='%231c1917' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#fffdf8;--surface:#ffffff;--text:#1c1917;--muted:#6b6560;--line:#e8e2d9;--accent:#e11d2e;--accent2:#fbbf24;--glow:rgba(225,29,46,.22)}
+:root[data-theme="dark"]{--bg:#161210;--surface:#211c19;--text:#f7f2ea;--muted:#a69d92;--line:#3a332d;--accent:#ff4d5a;--accent2:#ffd23f;--glow:rgba(255,77,90,.3)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+nav{position:sticky;top:0;z-index:20;display:flex;gap:16px;align-items:center;padding:12px 20px;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav b{font-size:1.15rem;color:var(--text)}nav b{display:flex;align-items:center;gap:8px}
+.logo line{stroke-dasharray:3 3;animation:dash 1.5s linear infinite}
+.logo circle{transform-box:fill-box;transform-origin:center;animation:beat 2.4s ease-in-out infinite}
+.logo circle:nth-of-type(2){animation-delay:.3s}.logo circle:nth-of-type(3){animation-delay:.6s}
+@keyframes dash{to{stroke-dashoffset:-12}}
+@keyframes beat{50%{transform:scale(1.25)}}
+nav a{color:var(--muted);text-decoration:none;font-size:.9rem}nav a:hover{color:var(--text)}
+nav .sp{flex:1}
+button{font:inherit;cursor:pointer}
+.tbtn{background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:999px;padding:6px 14px}
+.hero{min-height:88vh;display:grid;place-items:center;text-align:center;padding:40px 20px;position:relative;overflow:hidden}
+.blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.35;will-change:transform}
+.b1{width:320px;height:320px;background:var(--accent2);left:6%;top:10%}
+.b2{width:280px;height:280px;background:var(--accent);right:6%;bottom:8%;opacity:.22}
+.stk{position:absolute;font-size:clamp(1.6rem,4vw,2.8rem);animation:flt 5s ease-in-out infinite;user-select:none;filter:drop-shadow(0 4px 0 rgba(0,0,0,.08))}
+.hero-in{position:relative;max-width:760px;transition:transform .1s linear,opacity .1s linear}
+h1{font-size:clamp(2.8rem,9vw,5.4rem);margin:0;letter-spacing:-.02em;color:var(--text);line-height:1.05}
+h1 span{background:linear-gradient(transparent 58%,var(--accent2) 58%) no-repeat;background-size:0% 100%;animation:hl 1.1s .5s forwards}
+h1 em{color:var(--accent);font-style:normal}
+@keyframes hl{to{background-size:100% 100%}}
+.tag{font-size:1.15rem;color:var(--muted);margin:14px 0 26px}
+.cta{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;padding:12px 26px;border-radius:999px;font-weight:700;border:2px solid var(--text);box-shadow:4px 4px 0 var(--accent2);transition:.15s;animation:bounce 2.4s 2s infinite}.cta:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--accent2)}
+section{max-width:1080px;margin:0 auto;padding:60px 20px}
+h2{font-size:1.9rem;margin:0 0 6px}
+.sub{color:var(--muted);margin:0 0 26px}
+.reveal{opacity:0;transform:translateY(24px);transition:.7s}
+.reveal.in{opacity:1;transform:none}
+.card{background:var(--surface);border:2px solid var(--text);border-radius:16px;padding:20px;box-shadow:6px 6px 0 var(--accent2)}
+.grid{display:grid;grid-template-columns:1fr 340px;gap:20px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.arch{display:grid;gap:14px}
+.row{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.lbl{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:4px 0}
+.node{background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;text-align:left;color:var(--text);transition:.25s}
+.node:hover{border-color:var(--accent);transform:translateY(-2px)}
+.node.sel{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow)}
+.node.hot{border-color:var(--accent2);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent2) 35%,transparent);animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.04)}}
+.node small{display:block;color:var(--muted);font-size:.74rem}
+.arrow{text-align:center;color:var(--muted);font-size:.8rem}
+.panel h3{margin:0 0 4px}
+.panel dt{font-weight:600;margin-top:12px;font-size:.85rem;color:var(--accent)}
+.panel dd{margin:2px 0 0;color:var(--muted);font-size:.92rem}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:18px 0}
+.chip{padding:5px 11px;border-radius:999px;border:1px solid var(--line);font-size:.82rem;color:var(--muted);transition:.3s}
+.chip.on{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 0 12px var(--glow)}
+.chip.done{border-color:var(--accent2);color:var(--text)}
+.arr{color:var(--line);transition:.3s;font-weight:700}.arr.on{color:var(--accent2);transform:scale(1.3)}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{background:var(--accent);color:#fff;border:2px solid var(--text);border-radius:10px;padding:8px 16px;font-weight:600;box-shadow:3px 3px 0 var(--accent2);transition:.15s}.btn:hover{background:var(--accent2);color:#1c1917}.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--accent2)}
+.btn.alt{background:var(--surface);color:var(--text);border:1px solid var(--line)}
+.stepbox{min-height:84px}
+.stepbox b{color:var(--accent)}
+.bar{height:5px;background:var(--line);border-radius:5px;overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .4s}
+.tabs{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+.tab{background:var(--surface);border:1px solid var(--line);color:var(--muted);padding:8px 18px;border-radius:10px}
+.tab.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.pane{display:none}.pane.on{display:block}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--accent);font-size:.78rem;text-transform:uppercase;letter-spacing:.05em}
+.scroll{overflow-x:auto}
+code{background:var(--bg);padding:2px 6px;border-radius:6px;font-size:.85em}
+footer{text-align:center;color:var(--muted);padding:40px 20px;font-size:.85rem}
+.big{font-size:2.6rem;display:inline-block;animation:pop .5s}
+.big2{font-size:2rem;margin-right:10px;float:left;animation:pop .5s}
+.node .em{font-size:1.15rem;display:inline-block;margin-right:6px}.node:hover .em{animation:wob .6s}
+.reveal .node{opacity:1}.reveal.in .node{animation:pop .5s calc(var(--i)*45ms) backwards}
+.reveal.in .node.hot{animation:pulse 1s infinite}
+.stkr{display:inline-block;font-size:.72rem;font-weight:800;background:var(--accent2);color:#1c1917;padding:3px 10px;border-radius:6px;transform:rotate(-4deg);margin-left:10px;vertical-align:middle;animation:wob 3s ease-in-out infinite;border:2px solid #1c1917}
+.rot{font-weight:600;margin:-8px 0 24px}.rot b{color:var(--accent);display:inline-block;transition:opacity .25s;border-bottom:3px solid var(--accent2)}
+.hero-in>*{animation:up .8s backwards}.hero-in>:nth-child(2){animation-delay:.2s}.hero-in>:nth-child(3){animation-delay:.35s}.hero-in>:nth-child(4){animation-delay:.5s}
+.marq{background:var(--accent2);color:#1c1917;overflow:hidden;white-space:nowrap;border-block:2px solid var(--text);font-weight:700}
+.mt{display:inline-block;padding:10px 0;animation:mq 26s linear infinite}
+.cf{position:fixed;top:-30px;z-index:50;pointer-events:none;font-size:1.6rem;animation:fall 2.2s ease-in forwards}
+@keyframes wob{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+@keyframes pop{from{transform:scale(.4);opacity:0}70%{transform:scale(1.08)}to{transform:scale(1);opacity:1}}
+@keyframes up{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes flt{50%{transform:translateY(-16px) rotate(8deg)}}
+@keyframes bounce{0%,88%,100%{transform:translateY(0)}94%{transform:translateY(-8px)}}
+@keyframes mq{to{transform:translateX(-50%)}}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<nav><b><svg class="logo" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><g stroke="var(--text)" stroke-width="2" stroke-linecap="round"><line x1="16" y1="8" x2="7" y2="24"/><line x1="16" y1="8" x2="25" y2="24"/><line x1="7" y1="24" x2="25" y2="24"/><circle cx="16" cy="8" r="4.5" fill="var(--accent)"/><circle cx="7" cy="24" r="4.5" fill="var(--accent2)"/><circle cx="25" cy="24" r="4.5" fill="var(--accent2)"/></g></svg> Harmonize</b><a href="#arch">Architecture</a><a href="#walk">Walkthrough</a><a href="#tabs">Details</a><span class="sp"></span><button class="tbtn" id="theme">🌓 Theme</button></nav>
+
+<header class="hero">
+  <div class="blob b1" id="b1"></div><div class="blob b2" id="b2"></div>
+  <span class="stk" style="left:7%;top:20%">🚀</span><span class="stk" style="right:9%;top:16%;animation-delay:-1s">🧠</span>
+  <span class="stk" style="left:14%;bottom:18%;animation-delay:-2s">🔔</span><span class="stk" style="right:15%;bottom:22%;animation-delay:-3s">✅</span>
+  <span class="stk" style="left:46%;top:7%;animation-delay:-1.5s">⚡</span><span class="stk" style="right:4%;top:52%;animation-delay:-2.5s">💬</span>
+  <span class="stk" style="left:3%;top:55%;animation-delay:-.5s">📅</span>
+  <div class="hero-in" id="heroIn">
+    <h1><span>Harmonize</span><em>.</em></h1>
+    <p class="tag">The AI operating system for teams. It connects tasks, meetings, docs, chats and code, detects blockers, predicts risk, and lets agents act only with human approval.</p>
+    <p class="rot">Catches <b id="rw">blockers</b> before they hurt 🎯</p>
+    <a class="cta" href="#arch">Explore the architecture ↓</a>
+  </div>
+</header>
+<div class="marq"><div class="mt" id="mt"></div></div>
+
+<section id="arch" class="reveal">
+  <h2>🏗️ Interactive architecture <span class="stkr">click me 👆</span></h2>
+  <p class="sub">Click any component to see what it does, what it owns and how it communicates.</p>
+  <div class="grid">
+    <div class="card arch" id="archMap"></div>
+    <div class="card panel" id="panel" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="walk" class="reveal">
+  <h2>🚨 Scenario: “Payment API delayed” <span class="stkr">watch live ▶</span></h2>
+  <p class="sub">Watch one chat message travel through the system. Nothing changes until a human approves.</p>
+  <div class="card">
+    <div class="flow" id="flow"></div>
+    <div class="stepbox" id="stepbox"></div>
+    <div class="bar"><i id="prog"></i></div>
+    <div class="ctrl">
+      <button class="btn" id="play">▶ Play</button>
+      <button class="btn alt" id="prev">← Back</button>
+      <button class="btn alt" id="next">Next →</button>
+      <button class="btn alt" id="reset">Reset</button>
+    </div>
+  </div>
+</section>
+
+<section id="tabs" class="reveal">
+  <h2>🔍 Deep dives <span class="stkr">tabs 🗂️</span></h2>
+  <p class="sub">Tech stack, database schema and security at a glance.</p>
+  <div class="tabs" role="tablist">
+    <button class="tab on" data-t="stack">Tech stack</button>
+    <button class="tab" data-t="db">DB schema</button>
+    <button class="tab" data-t="sec">Security</button>
+  </div>
+  <div class="card">
+    <div class="pane on scroll" id="stack"></div>
+    <div class="pane scroll" id="db"></div>
+    <div class="pane scroll" id="sec"></div>
+  </div>
+</section>
+
+<footer>🎯 Performance numbers (100k+ objects, sub-second search) are targets to validate by benchmarking, not measured results.</footer>
+
+<script>
+const N = {
+  web:{t:"React Web App",g:"Clients",d:"Boards, task views, live comments and approval screens.",o:"Renders UI; talks REST to the gateway and Socket.IO for live updates.",c:"REST + WebSocket",w:"UI state only"},
+  gw:{t:"API Gateway",g:"Edge",d:"Single entry point: verifies JWTs, applies rate limits, attaches tenant context.",o:"Never trusts an org id from the request body.",c:"REST",w:"None (stateless)"},
+  ws:{t:"Workspace",g:"Services",d:"Organizations, users, teams, memberships, roles.",o:"Issues JWTs, answers permission questions.",c:"REST; emits member and role events",w:"organizations, users, memberships, teams"},
+  ps:{t:"Project",g:"Services",d:"Projects, tasks, subtasks, dependencies, deadlines.",o:"Applies approved agent changes; emits task events.",c:"REST + events",w:"projects, tasks, task_dependencies"},
+  cs:{t:"Collaboration",g:"Services",d:"Comments, presence, live updates via Socket.IO rooms.",o:"Publishes comment events to queues.",c:"WebSocket + Redis pub/sub",w:"comments (presence lives in Redis)"},
+  is:{t:"Integration",g:"Services",d:"OAuth and webhooks for GitHub, Calendar, email.",o:"Normalizes external events for ingestion.",c:"Webhooks + queue jobs",w:"integrations, encrypted tokens"},
+  ing:{t:"Ingestion",g:"Services",d:"Turns raw events into a common format and dispatches them.",o:"Keeps a raw event log for replay.",c:"BullMQ queues",w:"ingestion_events"},
+  ks:{t:"Knowledge",g:"Services",d:"Chunking, embeddings and permission-aware semantic search.",o:"Filters by org and user permissions before ranking.",c:"Queue jobs + REST",w:"documents, embeddings"},
+  ai:{t:"AI Intelligence",g:"Services",d:"RAG, meeting analysis, blocker detection, risk analysis, agent runtime.",o:"LLM does language tasks; deterministic code computes graph impact. Only proposes actions.",c:"Queue consumer + REST",w:"insights, agent_actions (proposals)"},
+  ns:{t:"Notification",g:"Services",d:"In-app, email and push alerts, reminders, digests.",o:"Delivers real-time alerts through Socket.IO.",c:"Queues + Socket.IO",w:"notifications, preferences"},
+  ap:{t:"Approval",g:"Services",d:"Human authorization and the approval state machine.",o:"proposed → pending → approved/rejected → executed/failed.",c:"REST + queue",w:"approvals, policies"},
+  au:{t:"Audit",g:"Services",d:"Append-only log of human and AI activity.",o:"Records who, what, when and the before/after diff.",c:"Events in, REST read (admins)",w:"audit_logs"},
+  pg:{t:"PostgreSQL + pgvector",g:"Data",d:"Primary store with Row-Level Security; vectors in HNSW-indexed tables.",o:"Every table has org_id; RLS blocks cross-tenant rows.",c:"SQL via pooled connections",w:"All business data"},
+  rd:{t:"Redis",g:"Data",d:"Cache, presence, pub/sub and BullMQ storage.",o:"Socket.IO adapter relays events across Node instances.",c:"In-memory protocol",w:"Ephemeral data"},
+  bq:{t:"BullMQ",g:"Data",d:"Reliable job queues with retries, backoff and dead-letter handling.",o:"Queues: ingestion, embedding, transcription, analysis, agent-execution, notifications.",c:"Redis-backed queues",w:"Job state"},
+  sio:{t:"Socket.IO",g:"Data",d:"Real-time channel with rooms per org, project and task.",o:"Server decides which rooms a socket may join.",c:"WebSocket",w:"Connection state"},
+  ext:{t:"GitHub · Calendar · Email",g:"External",d:"Third-party systems connected through the Integration service.",o:"Commits, PRs, events, outbound messages (after approval).",c:"OAuth + webhooks",w:"None"},
+  llm:{t:"LLM Provider",g:"External",d:"OpenAI or Gemini for embeddings, summaries, extraction, planning.",o:"Called only by Knowledge and AI Intelligence.",c:"HTTPS API",w:"None"}
+};
+const EM={web:"🖥️",gw:"🚪",ws:"🏢",ps:"📋",cs:"💬",is:"🔗",ing:"📥",ks:"🔎",ai:"🧠",ns:"🔔",ap:"✋",au:"📜",pg:"🐘",rd:"⚡",bq:"📬",sio:"🔌",ext:"🌐",llm:"🤖"};let k=0;
+const layout=[["Clients",["web"]],["Edge",["gw"]],["Services",["ws","ps","cs","is","ing","ks","ai","ns","ap","au"]],["Data",["pg","rd","bq","sio"]],["External",["ext","llm"]]];
+const map=document.getElementById("archMap"),panel=document.getElementById("panel");
+layout.forEach(([l,ids],i)=>{
+  if(i){const a=document.createElement("div");a.className="arrow";a.textContent="↕";map.appendChild(a)}
+  const lb=document.createElement("div");lb.className="lbl";lb.textContent=l;map.appendChild(lb);
+  const r=document.createElement("div");r.className="row";
+  ids.forEach(id=>{const b=document.createElement("button");b.className="node";b.id="n-"+id;
+    b.innerHTML=`<span class="em">${EM[id]}</span>${N[id].t}<small>${N[id].c.split(/[+;]/)[0].trim()}</small>`;
+    b.style.setProperty("--i",k++);b.onclick=()=>show(id);r.appendChild(b)});
+  map.appendChild(r);
+});
+function show(id){
+  document.querySelectorAll(".node").forEach(n=>n.classList.remove("sel"));
+  document.getElementById("n-"+id).classList.add("sel");
+  const n=N[id];
+  panel.innerHTML=`<div class="big">${EM[id]}</div><h3>${n.t}</h3><span class="lbl">${n.g}</span><dl><dt>Responsibility</dt><dd>${n.d}</dd><dt>Notes</dt><dd>${n.o}</dd><dt>Communication</dt><dd>${n.c}</dd><dt>Owns data</dt><dd>${n.w}</dd></dl>`;
+}
+show("ai");
+
+const steps=[
+ ["cs","Developer posts a message","“Payment API integration is delayed by two days because of database migration issues.” The Collaboration service stores the comment."],
+ ["bq","Event queued","A <b>comment.created</b> job goes to BullMQ so the chat stays fast and the analysis is retryable."],
+ ["ai","Blocker classified","AI Intelligence reads the message and decides: blocker, referencing “Payment API”, about 2 days."],
+ ["llm","LLM does the language work","The LLM extracts the task hint and delay. It does not decide schedule impact."],
+ ["ps","Task and graph fetched","Project service resolves the Payment API task and returns the downstream dependency graph: Checkout, QA, Release."],
+ ["ai","Risk computed by code","Topological sort, forward pass and critical path are recalculated deterministically. Release slips by 2 days."],
+ ["ns","Project manager alerted","A real-time alert explains which tasks are affected and why."],
+ ["ap","Proposal awaits approval","A new schedule is proposed with a before/after diff. State: <b>pending</b>. Nothing has changed yet."],
+ ["ap","Human approves","An authorized role approves. State: <b>approved</b>. Agents can never approve their own actions."],
+ ["ps","Approved change executed","Updates apply with an idempotency key, so retries cannot double-apply."],
+ ["au","Everything audited","Message, analysis, proposal, approval and execution are logged with actors and diffs."],
+ ["cs","Team sees it live","Socket.IO pushes the updated dates to everyone viewing the project."]
+];
+const flow=document.getElementById("flow"),box=document.getElementById("stepbox"),prog=document.getElementById("prog");
+steps.forEach((s,i)=>{
+  if(i){const a=document.createElement("span");a.className="arr";a.id="a"+i;a.textContent="→";flow.appendChild(a)}
+  const c=document.createElement("span");c.className="chip";c.id="c"+i;c.textContent=(i+1)+". "+EM[s[0]]+" "+N[s[0]].t;flow.appendChild(c);
+});
+let cur=-1,timer=null;
+function go(i){
+  cur=Math.max(-1,Math.min(steps.length-1,i));
+  document.querySelectorAll(".node").forEach(n=>n.classList.remove("hot"));
+  steps.forEach((_,k)=>{
+    const c=document.getElementById("c"+k);c.className="chip"+(k<cur?" done":"")+(k===cur?" on":"");
+    const a=document.getElementById("a"+k);if(a)a.className="arr"+(k===cur?" on":"");
+  });
+  if(cur<0){box.innerHTML="<p>Press <b>Play</b> or <b>Next</b> to start.</p>";prog.style.width="0";return}
+  const s=steps[cur];
+  document.getElementById("n-"+s[0]).classList.add("hot");
+  box.innerHTML=`<span class="big2">${EM[s[0]]}</span><b>Step ${cur+1} of ${steps.length}: ${s[1]}</b><p>${s[2]}</p>`;
+  prog.style.width=((cur+1)/steps.length*100)+"%";
+  if(cur===steps.length-1)boom();
+}
+function stop(){clearInterval(timer);timer=null;document.getElementById("play").textContent="▶ Play"}
+document.getElementById("play").onclick=()=>{
+  if(timer){stop();return}
+  if(cur>=steps.length-1)go(-1);
+  document.getElementById("play").textContent="⏸ Pause";
+  go(cur+1);
+  timer=setInterval(()=>{if(cur>=steps.length-1){stop();return}go(cur+1)},2600);
+};
+document.getElementById("next").onclick=()=>{stop();go(cur+1)};
+document.getElementById("prev").onclick=()=>{stop();go(cur-1)};
+document.getElementById("reset").onclick=()=>{stop();go(-1)};
+go(-1);
+
+const tbl=(h,rows)=>`<table><thead><tr>${h.map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+document.getElementById("stack").innerHTML=tbl(["Tech","Why chosen","Alternative"],[
+ ["React + TypeScript","Rich ecosystem; shared types front to back","Vue, Svelte"],
+ ["Node.js + Express","One language; simple, well understood","Fastify, NestJS, Go"],
+ ["PostgreSQL","Relations, strong consistency, Row-Level Security","MongoDB"],
+ ["pgvector","Vectors beside relational data, so permission filters are plain SQL","Pinecone, Qdrant"],
+ ["Redis","Cache, presence, pub/sub, queue storage","Memcached"],
+ ["BullMQ","Retries, backoff, delays, rate limits","RabbitMQ, SQS"],
+ ["Socket.IO","Rooms, reconnection, Redis adapter","Raw WebSocket, SSE"],
+ ["OpenAI / Gemini","Strong models without running GPUs","Self-hosted models"],
+ ["JWT + OAuth","Stateless sessions; social login and integrations","Server sessions"],
+ ["Docker","Same environment locally and in the cloud","Bare VMs"]]);
+document.getElementById("db").innerHTML=tbl(["Table","Key columns","Notes"],[
+ ["organizations","id, name, slug","Tenant root"],
+ ["users / memberships","user_id, org_id, role","Roles per organization"],
+ ["projects","org_id, name, status, target_date",""],
+ ["tasks","org_id, project_id, parent_task_id, assignee_id, estimate_days, due_date","Index (org_id, project_id, status)"],
+ ["task_dependencies","org_id, predecessor_id, successor_id","Unique edge; cycles rejected"],
+ ["comments","org_id, task_id, author_id, body",""],
+ ["meetings / documents","org_id, project_id, transcript, visibility",""],
+ ["embeddings","org_id, document_id, chunk_text, embedding, model_version","HNSW (cosine) index"],
+ ["agent_actions","org_id, action_type, payload, status, idempotency_key","Unique (org_id, idempotency_key)"],
+ ["approvals","org_id, action_id, approver_id, decision","Separate from the proposal"],
+ ["audit_logs","org_id, actor_type, actor_id, action, diff","Append-only"]])+`<p><b>Tenant isolation:</b> <code>org_id</code> on every table plus Postgres Row-Level Security, set per request with <code>app.current_org</code>.</p>`;
+document.getElementById("sec").innerHTML=tbl(["Area","Approach"],[
+ ["Auth","Short-lived access JWT; rotating refresh token in an httpOnly cookie; OAuth with PKCE"],
+ ["RBAC","Owner, Admin, Manager, Member, Viewer, plus an AI agent service principal that can only propose"],
+ ["Tenant isolation","org_id everywhere, Row-Level Security, automated cross-tenant tests"],
+ ["Retrieval","Permission filter applied inside the database query before ranking"],
+ ["Prompt injection","Retrieved text treated as data, least-privilege tools, schema-validated tool calls, mandatory human approval for changes"],
+ ["Secrets","Secret manager in production; integration tokens encrypted at rest"],
+ ["Audit","Append-only logs for every human and agent action"],
+ ["Abuse control","Rate limits and per-organization AI budgets"]]);
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{
+  document.querySelectorAll(".tab,.pane").forEach(x=>x.classList.remove("on"));
+  t.classList.add("on");document.getElementById(t.dataset.t).classList.add("on");
+});
+
+const root=document.documentElement;
+document.getElementById("theme").onclick=()=>{root.dataset.theme=root.dataset.theme==="dark"?"light":"dark"};
+function boom(){const e=["🎉","✅","⭐","🔴","🟡","🚀"];for(let i=0;i<26;i++){const c=document.createElement("span");c.className="cf";c.textContent=e[i%e.length];c.style.left=Math.random()*100+"vw";c.style.animationDelay=Math.random()*.6+"s";document.body.appendChild(c);setTimeout(()=>c.remove(),3000)}}
+const rw=document.getElementById("rw"),words=["blockers","risks","delays","action items","duplicates"];let wi=0;
+setInterval(()=>{rw.style.opacity=0;setTimeout(()=>{wi=(wi+1)%words.length;rw.textContent=words[wi];rw.style.opacity=1},250)},2200);
+const items=["📋 Tasks","🎙️ Meetings","📄 Docs","💬 Chats","💻 Code","📅 Calendar","🧠 AI insights","✋ Human approval"];
+document.getElementById("mt").innerHTML=[...items,...items,...items,...items].map(x=>`<span style="padding:0 22px">${x}</span><span style="color:var(--accent)">●</span>`).join("");
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add("in")}),{threshold:.12});
+document.querySelectorAll(".reveal").forEach(e=>io.observe(e));
+const hi=document.getElementById("heroIn"),b1=document.getElementById("b1"),b2=document.getElementById("b2");
+addEventListener("scroll",()=>{
+  const y=scrollY,p=Math.min(1,y/500);
+  hi.style.transform=`translateY(${y*.25}px) scale(${1-p*.08})`;hi.style.opacity=1-p*.9;
+  b1.style.transform=`translate(${y*.15}px,${y*.3}px)`;b2.style.transform=`translate(${-y*.15}px,${-y*.2}px)`;
+},{passive:true});
+</script>
+</body>
+</html>
